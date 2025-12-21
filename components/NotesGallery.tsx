@@ -37,12 +37,6 @@ const NOTES: Note[] = [
     rotation: 2
   },
   {
-    id: 'table',
-    imageUrl: '/assets/table-note.jpg',
-    text: "Feel free to use all of this! I don't smoke 😜",
-    rotation: -3
-  },
-  {
     id: 'towels',
     imageUrl: '/assets/towels.jpg',
     text: "Fresh towels stacked and ready for you.",
