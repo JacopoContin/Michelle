@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Music } from 'lucide-react';
+
 
 export function WelcomeVideo() {
     return (
@@ -12,12 +12,20 @@ export function WelcomeVideo() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
         >
-            <div className="w-8 h-8 rounded-full bg-rose-500 flex items-center justify-center text-white shadow-lg">
-                <Music size={16} />
-            </div>
+
             <div className="text-left">
-                <p className="text-white text-sm font-medium leading-none">Listen to Greeting</p>
-                <p className="text-white/60 text-xs mt-0.5">A little song for you</p>
+                <p className="text-white text-sm font-medium leading-none">Welcome Song</p>
+                <p className="text-white/60 text-xs mt-0.5">A little greeting for you</p>
+            </div>
+            <div className="relative w-12 h-12 rounded-full overflow-hidden shadow-lg border-2 border-white/20 group-hover:border-rose-500/50 transition-colors">
+                <video
+                    src="/assets/welcome-preview.mp4"
+                    className="w-full h-full object-cover"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                />
             </div>
         </motion.a>
     );
