@@ -1,6 +1,6 @@
 import React from 'react';
 import { HouseTip } from '../types';
-import { Coffee, Trash2, Thermometer, Wind, MonitorPlay, Droplets, Pizza } from 'lucide-react';
+import { Coffee, Trash2, Thermometer, Wind, MonitorPlay, Droplets, Pizza, Monitor } from 'lucide-react';
 import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 
@@ -10,6 +10,7 @@ const TIPS: HouseTip[] = [
   { id: '5', title: 'Entertainment', description: 'Smart TV has Netflix logged in. Just select the "Guest" profile.', icon: 'wifi' }, // Using wifi icon for entertainment as fallback
   { id: '6', title: 'Plants', description: 'The plant outside likes a little water sometimes. Otherwise, don’t worry!', icon: 'heart' },
   { id: '7', title: 'Best Pizza', description: '[Positano](https://maps.app.goo.gl/kG2NzQPAzc8bjNQF9) is the best pizza place around, you have to try it!', icon: 'pizza' },
+  { id: '8', title: 'Office Setup', description: 'I have a small office setup in the guest room. You can use it if you need to work from home.', icon: 'monitor' },
 ];
 
 const IconMap: Record<string, React.ReactNode> = {
@@ -19,7 +20,8 @@ const IconMap: Record<string, React.ReactNode> = {
   wind: <Wind size={20} />,
   wifi: <MonitorPlay size={20} />,
   heart: <Droplets size={20} />,
-  pizza: <Pizza size={20} />
+  pizza: <Pizza size={20} />,
+  monitor: <Monitor size={20} />
 };
 
 export const GuideSection: React.FC = () => {

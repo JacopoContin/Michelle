@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React from 'react';
+import { motion } from 'framer-motion';
 import { WelcomeVideo } from './components/WelcomeVideo';
 import { InfoSection } from './components/InfoSection';
 import { NotesGallery } from './components/NotesGallery';
@@ -8,15 +8,9 @@ import { Concierge } from './components/Concierge';
 import { ConciergeProvider } from './contexts/ConciergeContext';
 
 export default function App() {
-  const [showWelcome, setShowWelcome] = useState(true);
 
   return (
     <ConciergeProvider>
-      <AnimatePresence mode="wait">
-        {showWelcome && (
-          <WelcomeVideo onComplete={() => setShowWelcome(false)} />
-        )}
-      </AnimatePresence>
 
       <div className="min-h-screen pb-20">
         {/* Hero Section */}
@@ -48,6 +42,7 @@ export default function App() {
               <p className="text-lg md:text-xl text-stone-100 font-light max-w-2xl mx-auto leading-relaxed drop-shadow-md">
                 So happy to have you here! Make yourself comfortable, raid the fridge, and enjoy Barcelona.
               </p>
+              <WelcomeVideo />
             </motion.div>
           </div>
         </header>
@@ -74,6 +69,8 @@ export default function App() {
               If you need anything at all, just text me or ask the Concierge below!
             </p>
           </motion.div>
+
+
 
           {/* Notes Gallery */}
           <NotesGallery />

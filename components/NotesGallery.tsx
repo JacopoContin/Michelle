@@ -53,6 +53,12 @@ const NOTES: Note[] = [
     imageUrl: '/assets/pantry.jpg',
     text: "Pantry is stocked. Everything here is fair game!",
     rotation: 2
+  },
+  {
+    id: 'sheets',
+    imageUrl: '/assets/fresh-sheets.jpg',
+    text: "Clean sheets and blanket",
+    rotation: -1
   }
 ];
 
