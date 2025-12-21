@@ -1,5 +1,6 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { WelcomeVideo } from './components/WelcomeVideo';
 import { InfoSection } from './components/InfoSection';
 import { NotesGallery } from './components/NotesGallery';
 import { GuideSection } from './components/GuideSection';
@@ -7,8 +8,16 @@ import { Concierge } from './components/Concierge';
 import { ConciergeProvider } from './contexts/ConciergeContext';
 
 export default function App() {
+  const [showWelcome, setShowWelcome] = useState(true);
+
   return (
     <ConciergeProvider>
+      <AnimatePresence mode="wait">
+        {showWelcome && (
+          <WelcomeVideo onComplete={() => setShowWelcome(false)} />
+        )}
+      </AnimatePresence>
+
       <div className="min-h-screen pb-20">
         {/* Hero Section */}
         <header className="relative h-[60vh] min-h-[500px] flex items-center justify-center overflow-hidden">
