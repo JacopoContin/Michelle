@@ -2,7 +2,7 @@ export interface HouseTip {
   id: string;
   title: string;
   description: string;
-  icon: 'wifi' | 'trash' | 'coffee' | 'thermostat' | 'key' | 'shopping' | 'heart' | 'wind';
+  icon: 'wifi' | 'trash' | 'coffee' | 'thermostat' | 'key' | 'shopping' | 'heart' | 'wind' | 'pizza';
 }
 
 export interface Note {

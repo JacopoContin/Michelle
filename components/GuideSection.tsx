@@ -1,6 +1,6 @@
 import React from 'react';
 import { HouseTip } from '../types';
-import { Coffee, Trash2, Thermometer, Wind, MonitorPlay, Droplets } from 'lucide-react';
+import { Coffee, Trash2, Thermometer, Wind, MonitorPlay, Droplets, Pizza } from 'lucide-react';
 import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 
@@ -9,6 +9,7 @@ const TIPS: HouseTip[] = [
   { id: '3', title: 'Thermostat', description: 'Located in the hallway. Just turn the ring to adjust.', icon: 'thermostat' },
   { id: '5', title: 'Entertainment', description: 'Smart TV has Netflix logged in. Just select the "Guest" profile.', icon: 'wifi' }, // Using wifi icon for entertainment as fallback
   { id: '6', title: 'Plants', description: 'The plant outside likes a little water sometimes. Otherwise, don’t worry!', icon: 'heart' },
+  { id: '7', title: 'Best Pizza', description: '[Positano](https://maps.app.goo.gl/kG2NzQPAzc8bjNQF9) is the best pizza place around, you have to try it!', icon: 'pizza' },
 ];
 
 const IconMap: Record<string, React.ReactNode> = {
@@ -17,7 +18,8 @@ const IconMap: Record<string, React.ReactNode> = {
   thermostat: <Thermometer size={20} />,
   wind: <Wind size={20} />,
   wifi: <MonitorPlay size={20} />,
-  heart: <Droplets size={20} />
+  heart: <Droplets size={20} />,
+  pizza: <Pizza size={20} />
 };
 
 export const GuideSection: React.FC = () => {
@@ -41,7 +43,13 @@ export const GuideSection: React.FC = () => {
               <h3 className="font-semibold text-stone-800">{tip.title}</h3>
             </div>
             <div className="text-stone-600 text-sm leading-relaxed [&_a]:text-rose-500 [&_a]:underline [&_a]:font-medium">
-              <ReactMarkdown>{tip.description}</ReactMarkdown>
+              <ReactMarkdown
+                components={{
+                  a: (props) => <a {...props} target="_blank" rel="noopener noreferrer" />
+                }}
+              >
+                {tip.description}
+              </ReactMarkdown>
             </div>
           </motion.div>
         ))}
