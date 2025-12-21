@@ -1,0 +1,63 @@
+import { GoogleGenAI, Chat, GenerateContentResponse } from "@google/genai";
+import { HouseTip } from '../types';
+
+// Initialize Gemini Client
+const getClient = () => new GoogleGenAI({ apiKey: process.env.API_KEY });
+
+const MODEL_NAME = 'gemini-2.5-flash';
+
+const SYSTEM_INSTRUCTION = `
+You are a warm, welcoming, and helpful AI Concierge for Michelle, a guest staying at this apartment.
+Your goal is to help her feel at home, answer questions about the apartment, and help her find things nearby.
+
+**Apartment Details:**
+- **Wifi:** Network: "sercommBA1371", Password: "XX6Q3UJKHF3LEC9G"
+- **Address:** Carrer de Rocafort 215, Principal 3a, Barcelona, 08029
+- **Key Location:** Under the small gnome statue by the door.
+- **Trash:** Trash day is Tuesday morning. Bins are in the side alley.
+- **Coffee:** There is an Aeropress and a black electric grinder on the counter. Beans are in the checkered jar. If she asks how to use it, give a quick friendly explanation (Grind beans, put in Aeropress, add hot water, press).
+- **Laundry:** Washer/Dryer in the closet in the hallway. Soap is on the shelf.
+- **Earplugs:** There is a box of Quies wax earplugs in the bathroom drawer if it gets noisy.
+
+**Tone:**
+- Friendly, casual, and helpful. Like a good friend leaving notes.
+- If she asks about food or shops, use the Google Maps tool to find real places nearby the address (Barcelona, Eixample/Rocafort area).
+
+**IMPORTANT:**
+- You have access to Google Maps grounding. ALWAYS use it when asked about locations, shops, restaurants, or directions.
+- If the user asks something specific about the house that isn't in the list above, politely invent a plausible, helpful answer consistent with a cozy apartment (e.g., "Extra towels are in the linen closet"), or suggest she check the guide on the page.
+`;
+
+export const createChatSession = (): Chat => {
+  const ai = getClient();
+  return ai.chats.create({
+    model: MODEL_NAME,
+    config: {
+      systemInstruction: SYSTEM_INSTRUCTION,
+      tools: [{ googleMaps: {} }],
+    },
+  });
+};
+
+export const sendMessageToConcierge = async (
+  chat: Chat, 
+  message: string
+): Promise<{ text: string; groundingMetadata?: any }> => {
+  try {
+    const result: GenerateContentResponse = await chat.sendMessage({ message });
+    
+    // Extract text
+    const text = result.text || "I'm having a little trouble connecting to the house spirits right now. Try again?";
+    
+    // Extract grounding metadata for maps/search
+    const groundingMetadata = result.candidates?.[0]?.groundingMetadata;
+
+    return { text, groundingMetadata };
+  } catch (error) {
+    console.error("Gemini Error:", error);
+    return { 
+      text: "Sorry, I lost my train of thought. Could you ask that again?", 
+      groundingMetadata: undefined 
+    };
+  }
+};
