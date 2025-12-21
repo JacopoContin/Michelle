@@ -2,7 +2,13 @@ import { GoogleGenAI, Chat, GenerateContentResponse } from "@google/genai";
 import { HouseTip } from '../types';
 
 // Initialize Gemini Client
-const getClient = () => new GoogleGenAI({ apiKey: process.env.API_KEY });
+const getClient = () => {
+  const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    console.error('Gemini API key not found. Please add GEMINI_API_KEY to your .env file');
+  }
+  return new GoogleGenAI({ apiKey: apiKey || '' });
+};
 
 const MODEL_NAME = 'gemini-2.5-flash';
 
@@ -32,15 +38,20 @@ Your goal is to help her feel at home, answer questions about the apartment, and
 - If the user asks something specific about the house that isn't in the list above, politely invent a plausible, helpful answer consistent with a cozy apartment (e.g., "Extra towels are in the linen closet"), or suggest she check the guide on the page.
 `;
 
-export const createChatSession = (): Chat => {
-  const ai = getClient();
-  return ai.chats.create({
-    model: MODEL_NAME,
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-      tools: [{ googleMaps: {} }],
-    },
-  });
+export const createChatSession = (): Chat | null => {
+  try {
+    const ai = getClient();
+    return ai.chats.create({
+      model: MODEL_NAME,
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTION,
+        tools: [{ googleMaps: {} }],
+      },
+    });
+  } catch (error) {
+    console.error('Failed to create chat session:', error);
+    return null;
+  }
 };
 
 export const sendMessageToConcierge = async (

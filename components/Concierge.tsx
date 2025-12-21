@@ -11,11 +11,20 @@ export const Concierge: React.FC = () => {
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState(false);
   const chatSessionRef = useRef<Chat | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    chatSessionRef.current = createChatSession();
+    try {
+      chatSessionRef.current = createChatSession();
+      if (!chatSessionRef.current) {
+        setApiError(true);
+      }
+    } catch (error) {
+      console.error('Error initializing chat:', error);
+      setApiError(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -58,6 +67,11 @@ export const Concierge: React.FC = () => {
 
         {/* Chat Area */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 bg-stone-50 space-y-6">
+          {apiError && (
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
+              <strong>API Key Missing:</strong> The Gemini AI concierge needs an API key to work. Add your <code className="bg-yellow-100 px-1 rounded">GEMINI_API_KEY</code> to a <code className="bg-yellow-100 px-1 rounded">.env</code> file in the project root.
+            </div>
+          )}
           {messages.map((msg, idx) => (
             <div key={idx} className={`flex gap-4 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${msg.role === 'user' ? 'bg-rose-500' : 'bg-stone-200'}`}>
