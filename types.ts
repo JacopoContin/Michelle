@@ -10,6 +10,8 @@ export interface Note {
   imageUrl: string;
   text: string;
   rotation: number;
+  actionText?: string;
+  link?: string;
 }
 
 export interface ChatMessage {

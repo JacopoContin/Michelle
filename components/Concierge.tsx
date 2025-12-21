@@ -1,31 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, Map, Sparkles, User, Bot, Loader2 } from 'lucide-react';
-import { createChatSession, sendMessageToConcierge } from '../services/gemini';
-import { ChatMessage, GroundingMetadata } from '../types';
-import { Chat } from '@google/genai';
+import { useConcierge } from '../contexts/ConciergeContext';
 import ReactMarkdown from 'react-markdown';
 
 export const Concierge: React.FC = () => {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'model', text: "Hi Michelle! I'm your apartment concierge. Need to find a coffee shop, or want to know how to use the TV?" }
-  ]);
+  const { messages, isLoading, apiError, sendMessage } = useConcierge();
   const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [apiError, setApiError] = useState(false);
-  const chatSessionRef = useRef<Chat | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    try {
-      chatSessionRef.current = createChatSession();
-      if (!chatSessionRef.current) {
-        setApiError(true);
-      }
-    } catch (error) {
-      console.error('Error initializing chat:', error);
-      setApiError(true);
-    }
-  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -34,21 +15,11 @@ export const Concierge: React.FC = () => {
   }, [messages]);
 
   const handleSend = async () => {
-    if (!input.trim() || !chatSessionRef.current) return;
+    if (!input.trim()) return;
 
     const userMsg = input;
     setInput('');
-    setMessages(prev => [...prev, { role: 'user', text: userMsg }]);
-    setIsLoading(true);
-
-    try {
-      const { text, groundingMetadata } = await sendMessageToConcierge(chatSessionRef.current, userMsg);
-      setMessages(prev => [...prev, { role: 'model', text, groundingMetadata }]);
-    } catch (error) {
-      setMessages(prev => [...prev, { role: 'model', text: "Oops, I disconnected briefly. Mind trying again?", isError: true }]);
-    } finally {
-      setIsLoading(false);
-    }
+    await sendMessage(userMsg);
   };
 
   return (
@@ -77,15 +48,14 @@ export const Concierge: React.FC = () => {
               <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${msg.role === 'user' ? 'bg-rose-500' : 'bg-stone-200'}`}>
                 {msg.role === 'user' ? <User size={16} className="text-white" /> : <Bot size={16} className="text-stone-600" />}
               </div>
-              
+
               <div className={`max-w-[80%] space-y-2`}>
-                <div className={`p-4 rounded-2xl ${
-                  msg.role === 'user' 
-                    ? 'bg-rose-500 text-white rounded-tr-sm' 
+                <div className={`p-4 rounded-2xl ${msg.role === 'user'
+                    ? 'bg-rose-500 text-white rounded-tr-sm'
                     : 'bg-white border border-stone-100 text-stone-800 rounded-tl-sm shadow-sm'
-                }`}>
+                  }`}>
                   <div className="prose prose-sm prose-stone max-w-none">
-                     <ReactMarkdown>{msg.text}</ReactMarkdown>
+                    <ReactMarkdown>{msg.text}</ReactMarkdown>
                   </div>
                 </div>
 
@@ -95,10 +65,10 @@ export const Concierge: React.FC = () => {
                     {msg.groundingMetadata.groundingChunks.map((chunk, cIdx) => {
                       if (chunk.maps?.uri) {
                         return (
-                          <a 
-                            key={cIdx} 
-                            href={chunk.maps.uri} 
-                            target="_blank" 
+                          <a
+                            key={cIdx}
+                            href={chunk.maps.uri}
+                            target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-blue-100 transition-colors"
                           >
@@ -107,12 +77,12 @@ export const Concierge: React.FC = () => {
                           </a>
                         );
                       }
-                       if (chunk.web?.uri) {
+                      if (chunk.web?.uri) {
                         return (
-                          <a 
-                            key={cIdx} 
-                            href={chunk.web.uri} 
-                            target="_blank" 
+                          <a
+                            key={cIdx}
+                            href={chunk.web.uri}
+                            target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 bg-stone-200 text-stone-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-stone-300 transition-colors"
                           >
@@ -130,13 +100,13 @@ export const Concierge: React.FC = () => {
           ))}
           {isLoading && (
             <div className="flex gap-4">
-               <div className="w-8 h-8 rounded-full bg-stone-200 flex items-center justify-center flex-shrink-0">
-                  <Bot size={16} className="text-stone-600" />
-               </div>
-               <div className="bg-white border border-stone-100 p-4 rounded-2xl rounded-tl-sm shadow-sm flex items-center gap-2">
-                  <Loader2 size={16} className="animate-spin text-stone-400" />
-                  <span className="text-stone-400 text-sm">Thinking...</span>
-               </div>
+              <div className="w-8 h-8 rounded-full bg-stone-200 flex items-center justify-center flex-shrink-0">
+                <Bot size={16} className="text-stone-600" />
+              </div>
+              <div className="bg-white border border-stone-100 p-4 rounded-2xl rounded-tl-sm shadow-sm flex items-center gap-2">
+                <Loader2 size={16} className="animate-spin text-stone-400" />
+                <span className="text-stone-400 text-sm">Thinking...</span>
+              </div>
             </div>
           )}
         </div>
@@ -144,8 +114,8 @@ export const Concierge: React.FC = () => {
         {/* Input Area */}
         <div className="p-4 bg-white border-t border-stone-100">
           <div className="flex gap-2">
-            <input 
-              type="text" 
+            <input
+              type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
@@ -153,7 +123,7 @@ export const Concierge: React.FC = () => {
               className="flex-1 bg-stone-100 border-transparent focus:bg-white focus:ring-2 focus:ring-rose-500 rounded-xl px-4 py-3 outline-none transition-all placeholder:text-stone-400"
               disabled={isLoading}
             />
-            <button 
+            <button
               onClick={handleSend}
               disabled={isLoading || !input.trim()}
               className="bg-stone-900 text-white p-3 rounded-xl hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
