@@ -18,3 +18,8 @@ View your app in AI Studio: https://ai.studio/apps/drive/1P3TIiPSR5t_5iu819Z1wxc
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+4. Access the app on your phone:
+   - Ensure your phone is on the same Wi-Fi network.
+   - Look for the "Network" URL in the terminal (e.g., `http://192.168.1.x:3000`).
+   - **Important:** Use `http://` and NOT `https://`. Some mobile browsers (like Arc) strictly block self-signed certificates, so standard HTTP is required for local testing.
